@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>West African Projects Opportunity Playbook</title>
+    
+    <!-- React & ReactDOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Framer Motion -->
+    <script src="https://unpkg.com/framer-motion@10.16.4/dist/framer-motion.js"></script>
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        slate: {
+                            50: '#f8fafc',
+                            100: '#f1f5f9',
+                            200: '#e2e8f0',
+                            300: '#cbd5e1',
+                            400: '#94a3b8',
+                            500: '#64748b',
+                            600: '#475569',
+                            700: '#334155',
+                            800: '#1e293b',
+                            900: '#0f172a',
+                        },
+                        blue: {
+                            50: '#eff6ff',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    boxShadow: {
+                        'soft': '0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03)',
+                        'card': '0 0 0 1px rgba(0,0,0,0.03), 0 2px 8px rgba(0,0,0,0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none; 
+            appearance: none;
+            background: transparent; 
+            cursor: pointer;
+        }
+        
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 24px;
+            width: 24px;
+            background: transparent;
+            cursor: pointer;
+            margin-top: -10px; 
+        }
+
+        input[type=range]:focus {
+            outline: none; 
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+        const { motion, AnimatePresence } = window.Motion;
+
+        // --- ICONS ---
+        const Icons = {
+            Factory: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M17 18h1"/><path d="M12 18h1"/><path d="M7 18h1"/></svg>,
+            Recycle: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 5 3-3-3-3"/></svg>,
+            Pill: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>,
+            Construction: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>,
+            Tomato: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 2a5 5 0 0 1 5 5v11a5 5 0 0 1-10 0V7a5 5 0 0 1 5-5z"/><path d="M12 10a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>,
+            Sun: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>,
+            Wheat: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 22 16 8"/><path d="M3.47 12.53 5 11l1.53 1.53a3.5 3.5 0 0 1 0 4.94L5 19l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M7.47 8.53 9 7l1.53 1.53a3.5 3.5 0 0 1 0 4.94L9 15l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M11.47 4.53 13 3l1.53 1.53a3.5 3.5 0 0 1 0 4.94L13 11l-1.53-1.53a3.5 3.5 0 0 1 0-4.94Z"/><path d="M20 2h2v2a4 4 0 0 1-4 4h-2V6a4 4 0 0 1 4-4Z"/></svg>,
+            Pickaxe: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 5.5C18.5 2.5 19 2 22 2c-.5 3-1 3.5-4 7.5"/><path d="M8.34 10.9 5.86 13.4a2.83 2.83 0 0 0 4 4l2.5-2.5"/><path d="M13.88 16.5 7.5 23l-1.5-1.5 6.38-6.38"/><path d="M14.5 5.5 8.34 10.9"/><path d="M18 9.5 12.36 15.1"/></svg>,
+            Droplet: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>,
+            Info: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>,
+            ChevronRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m9 18 6-6-6-6"/></svg>,
+            TrendingUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>,
+            Minus: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>,
+            Plus: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>,
+            Alert: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>,
+            Check: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="20 6 9 17 4 12"/></svg>,
+            AlertTriangle: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>,
+            BarChart: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="20" x2="12" y2="10"></line><line x1="18" y1="20" x2="18" y2="4"></line><line x1="6" y1="20" x2="6" y2="16"></line></svg>,
+            ArrowUp: () => <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m18 15-6-6-6 6"/></svg>,
+            ArrowDown: () => <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6"/></svg>,
+            Refresh: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>,
+            Close: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+            Book: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>,
+            Target: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>,
+            Shield: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
+            Gavel: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m13 13.5 2-2.5-2-2.5-2 2.5-2-2.5-2 2.5 2 2.5z"/><path d="M13 13.5V19l-2 2-2-2v-5.5"/><path d="M16 7l-1.5-1.5"/><path d="M21 2l-5 5"/><path d="M21 22h-9"/></svg>
+        };
+
+        // --- DATA ---
+        const projects = [
+            {
+                id: 1,
+                title: "PET Recycling",
+                country: "Nigeria",
+                sector: "Circular Economy",
+                baseRevenue: 15, 
+                baseEbitdaMargin: 0.18,
+                capex: 12,
+                status: "Go",
+                icon: "Recycle",
+                riskFactor: 0.12,
+                confidence: 85,
+                investmentReady: true,
+                sensitivity: { fx: 0.3, capacity: 1.2, pricing: 0.5 }, 
+                financialDefs: {
+                    revenue: "Targeting $15M/yr by processing 10,000 tonnes of PET waste. Demand is driven by global FMCG 'Green' commitments (Coca-Cola/Nestle).",
+                    ebitda: "18% Margin. Profitability is high because the 'Raw Material' (Waste) is cheap, but it requires a complex logistics network to collect.",
+                    capex: "$12M Investment. 70% for Machinery (Starlinger Washing/Extrusion lines) and 30% for establishing 5-10 Aggregation Centers in Lagos/Ogun."
+                },
+                strategicInsights: {
+                    overview: "<h3>The Nigeria Plastic Crisis & Opportunity</h3><p class='mb-2'>Nigeria generates <b>32 million tonnes of waste annually</b>, with 5.96M tonnes being plastic. Less than 10% is currently recycled. The market failure is not demand—major FMCGs (Coca-Cola, Nestle) are desperate for food-grade rPET to meet global 2030 sustainability targets—but <b>feedstock security</b>.</p><p class='mb-2'>This project establishes a <b>10,000 TPA integrated recycling plant</b> in Ogun State. Unlike existing artisanal players who produce low-grade flakes for export, this facility uses Starlinger technology to produce <b>Food-Grade Resin</b>, allowing it to charge a 40% premium and substitute virgin PET imports.</p>"
+                },
+                swot: {
+                    strengths: ["32M tonnes annual waste availability", "Strong policy support (plastic bans)", "10kt base capacity scalable to 20kt"],
+                    weaknesses: ["Current recycling rate <10%", "Informal, fragmented logistics chain"],
+                    opportunities: ["Regional ECOWAS export potential", "Food-grade rPET price premium"],
+                    threats: ["Feedstock supply chain formalization failure", "Grid instability impacting OEE"]
+                },
+                swotDetails: {
+                    strengths: "<b>Abundant Feedstock:</b> Nigeria generates 32M tonnes of waste annually, with 5.96M tonnes being plastic. The raw material base is effectively infinite relative to the proposed 10kt capacity. Lagos alone generates 15,000 tonnes of waste daily. <br><br><b>Policy Support:</b> The Federal Ministry of Environment has signaled impending bans on single-use plastics. This regulatory tailwind will artificially constrain virgin plastic supply, creating a captive market for recycled resin. <br><br><b>Technology Moat:</b> Utilizing Starlinger SSP (Solid State Polycondensation) technology ensures EFSA/FDA approval, a certification barrier that 95% of local competitors cannot clear.",
+                    weaknesses: "<b>Immature Supply Chain:</b> With a national recycling rate of <10%, the collection infrastructure is practically non-existent. The project must build its own 'reverse logistics' network from scratch rather than tapping into an existing utility. <br><br><b>Logistics Friction:</b> Waste collection relies on an informal network of 'bolla boys' and scavengers. This decentralized model leads to inconsistent supply volume and quality variability (contamination levels >30%), which drives up washing costs. <br><br><b>Power Dependency:</b> The extrusion process requires 24/7 stable power. Reliance on the unstable national grid necessitates expensive backup diesel/gas generation, increasing OPEX.",
+                    opportunities: "<b>Export Premium Arbitrage:</b> Food-grade rPET commands a 20-30% price premium in European markets ($1,200-$1,400/MT) compared to local flake sales. Establishing an export channel offers a potent hedge against Naira devaluation. <br><br><b>Regional Expansion:</b> Under the ECOWAS Trade Liberalization Scheme (ETLS), the plant can export duty-free to Benin and Ghana, markets with similar FMCG demands but zero local rPET capacity. <br><br><b>Carbon Credits:</b> The project can register for Voluntary Carbon Standard (VCS) credits. Monetizing 'Plastic Credits' creates a USD revenue stream completely decoupled from commodity price cycles.",
+                    threats: "<b>Feedstock Formalization Failure:</b> The primary risk is the inability to organize waste pickers. If aggregators form a cartel, they can inflate feedstock prices, squeezing the spread between waste cost and resin price. <br><br><b>Oil Price Crash:</b> Virgin PET is a derivative of crude oil. If oil prices crash below $50/bbl, virgin plastic becomes cheaper than recycled resin, destroying the economic incentive for FMCGs to buy rPET unless mandated by law. <br><br><b>Grid Instability:</b> Frequent outages not only increase cost but impact Overall Equipment Effectiveness (OEE). Sudden shutdowns can cause polymer to solidify inside the extruder screws, leading to weeks of maintenance downtime."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "The current market is fragmented with only 10% of 5.96M tonnes of plastic recycled. **Strategy:** Secure 'Right of First Refusal' contracts with major bottling companies.",
+                        drillDown: "<h3>Market Opportunity Deep Dive</h3><p class='mb-2'>The Nigerian market generates 5.96M tonnes of plastic waste annually, yet formal recycling capacity handles less than 10%. The 'Alpha' here is not just volume, but <b>Premium Offtake</b>.</p><ul class='list-disc pl-5 mb-2'><li><b>Anchor Tenants:</b> Multinational FMCGs (Coca-Cola, Nestle, Unilever) have binding ESG commitments to use 50% rPET in packaging by 2030. They are currently starving for food-grade resin.</li><li><b>Export Arbitrage:</b> rPET flakes command a premium in Europe ($1,200/MT) vs local markets. An export-focused strategy provides a natural FX hedge.</li><li><b>Legislative Tailwind:</b> Nigeria's proposed ban on single-use plastics will artificially constrain the supply of virgin PET, driving rPET demand up inorganically.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "The barrier to entry isn't machinery, it's feedstock. **Strategy:** Deploy the IPR Model—establish 5-10 formalized aggregation hubs to bypass the 'middleman mafia'.",
+                        drillDown: "<h3>Operational & Logistics Strategy</h3><p class='mb-2'>The bottleneck in Nigerian recycling is not processing capacity, but <b>Feedstock Security</b>. Relying on open-market aggregators exposes the plant to extreme price volatility.</p><h4 class='font-bold text-slate-700 mt-2'>The IPR Model:</h4><ul class='list-disc pl-5 mb-2'><li><b>Decentralized Aggregation:</b> Establish 5-10 collection hubs in high-density zones (Lagos, Ogun).</li><li><b>Direct-to-Picker:</b> Issue digital IDs to waste pickers and pay them directly via mobile money, cutting out 2 layers of middlemen and securing loyalty.</li><li><b>Technology:</b> Use high-efficiency Starlinger lines for washing/extrusion to ensure EFSA/FDA food-grade compliance, which is the only way to sell to Coke/Nestle.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> Power instability causes extruder downtime. <br><b>Mitigation:</b> Hybrid Captive Power (Gas + Solar) ensures 99% uptime.",
+                        drillDown: (levers) => `<h3>Risk Mitigation Protocol</h3><div class='mb-3'><h4 class='font-bold text-rose-600'>Current Risk Status: ${levers.fx > 30 ? "High FX Exposure" : "Stable"}</h4></div><p class='mb-2'><b>Primary Risk: Power Instability.</b> Grid power in Ogun/Lagos averages 6-10 hours/day. Frequent outages cause polymer to solidify in extruders, leading to weeks of downtime.</p><ul class='list-disc pl-5 mb-2'><li><b>Engineering Fix:</b> Do not rely on the grid. Install a captive Gas Generator (CNG) with Solar PV backup. Though CAPEX intensive, it guarantees the 24/7 operation required for profitability.</li><li><b>FX Risk Fix:</b> ${levers.fx > 30 ? "With FX Volatility at " + levers.fx + "%, the project MUST prioritize export sales to generate USD for spare parts." : "Maintain a mix of 70% domestic / 30% export sales to balance currency risk."}</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Nigeria's EPR policy is tightening. **Strategy:** Position as a 'Compliance Partner' to offer 'Recycling Credits' as a second revenue stream.",
+                        drillDown: "<h3>Regulatory Strategy</h3><p class='mb-2'>The Extended Producer Responsibility (EPR) policy is moving from voluntary to mandatory.</p><ul class='list-disc pl-5 mb-2'><li><b>Credit Monetization:</b> Sell 'Plastic Credits' to companies that cannot meet their recycling quotas physically. This creates a high-margin revenue stream unrelated to commodity prices.</li><li><b>Pioneer Status:</b> Apply for Pioneer Status Incentive (PSI) to secure a 3-5 year corporate tax holiday, boosting IRR by ~400bps.</li><li><b>Zone Benefits:</b> Locating in a Free Trade Zone (like Ogun-Guangdong) exempts imported machinery from duty, saving 20% on initial CAPEX.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "Informal Feedstock Supply", impact: "High", mitigation: "Formalize waste picker cooperatives; establish dedicated aggregation centers (IPR Model) to guarantee tonnage." },
+                        { risk: "Power Unreliability", impact: "Medium", mitigation: "Invest in backup solar/hybrid power systems to ensure continuous extrusion operations and protect machinery." },
+                        { risk: "Price Volatility", impact: "Medium", mitigation: "Secure long-term offtake agreements with major FMCGs (e.g., Coca-Cola, Nestle) to lock in pricing." }
+                    ]
+                },
+                details: "Flagship opportunity. High readiness. Immediate focus on formalizing feedstock with waste picker cooperatives."
+            },
+            {
+                id: 2,
+                title: "Pharma Supply Chain",
+                country: "Nigeria",
+                sector: "Healthcare",
+                baseRevenue: 50,
+                baseEbitdaMargin: 0.22,
+                capex: 25,
+                status: "Go",
+                icon: "Pill",
+                riskFactor: 0.15,
+                confidence: 80,
+                investmentReady: true,
+                sensitivity: { fx: 1.8, capacity: 0.7, pricing: 0.6 },
+                financialDefs: {
+                    revenue: "Revenue target $50M from generic/OTC drugs. Demand is inelastic (health essential). Growth is driven by population boom and import substitution policies.",
+                    ebitda: "Strong 22% margin due to 'Pioneer Status' tax incentives and the ability to price competitively against imported brands which face 20%+ duties.",
+                    capex: "$25M for a WHO-GMP compliant formulation plant. Includes clean rooms, HVAC systems, and blistering/packaging lines."
+                },
+                strategicInsights: {
+                    overview: "<h3>Strategic Autonomy in Healthcare</h3><p class='mb-2'>Nigeria imports 70% of its drugs, creating a critical national security vulnerability. This project leverages the <b>Federal Government's Import Prohibition List</b>, which bans the importation of 17 key drug categories (including Paracetamol and Vitamins).</p><p class='mb-2'>By establishing a <b>WHO-GMP compliant facility</b> in the Lekki Free Zone, this project secures a captive market for high-volume generics while accessing 'Pioneer Status' tax holidays.</p>"
+                },
+                swot: {
+                    strengths: ["$2-3.5B Market Size", "High demand for generics", "180 existing units"],
+                    weaknesses: ["API import dependency", "Complex regulations"],
+                    opportunities: ["Import substitution bans", "Contract manufacturing"],
+                    threats: ["Counterfeit drugs", "Forex scarcity"]
+                },
+                swotDetails: {
+                    strengths: "<b>Market Depth:</b> Nigeria represents a $3.5B pharmaceutical market, the largest in West Africa, with a population exceeding 200M. The demand for generics (Malaria, Analgesics, Antibiotics) is volume-driven, recurring, and recession-resistant. <br><br><b>Local Ecosystem:</b> With 180 existing formulation units, there is a ready pool of skilled pharmacists and technicians familiar with GMP standards, unlike in other ECOWAS markets where technical talent must be expensively imported.",
+                    weaknesses: "<b>API Vulnerability:</b> The sector imports >95% of its Active Pharmaceutical Ingredients (APIs) from China and India. This creates extreme exposure to global supply chain shocks and FX volatility. If the Naira devalues, Cost of Goods Sold (COGS) spikes immediately, compressing margins. <br><br><b>Regulatory Friction:</b> While NAFDAC is improving, product registration can still take 12-18 months. This lag between factory completion and commercial sales creates a 'cash burn valley' that must be funded.",
+                    opportunities: "<b>Policy Protection:</b> The Federal Government has banned the import of 17 distinct product categories (e.g., Paracetamol, Vitamin B). Manufacturing these locally guarantees a captive market free from legal foreign competition. <br><br><b>Regional Hub Strategy:</b> Nigeria can serve as the manufacturing hub for the entire West African region (ECOWAS). Leveraging ETLS trade protocols allows for duty-free export to Francophone markets, diversifying revenue away from the Naira.",
+                    threats: "<b>Counterfeiting Epidemic:</b> The market is saturated with fake drugs (estimated 15-40% of circulation). A new brand must invest heavily in anti-counterfeit tech (serialization) to build trust, or risk being undercut by dangerous fakes. <br><br><b>Forex Liquidity Crunches:</b> Even if the business is profitable in Naira, repatriating profits or paying for API imports can be blocked by Central Bank liquidity shortages, potentially halting production lines due to lack of raw materials."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "Focus on the 'Essential Medicines List' where imports are banned. **Strategy:** Secure volume offtake via the National Health Insurance Authority.",
+                        drillDown: "<h3>The Generic Volume Play</h3><p class='mb-2'>The market is not in niche oncology drugs, but in daily essentials. 200M people need malaria treatment.</p><ul class='list-disc pl-5 mb-2'><li><b>The 'Ban List' Advantage:</b> Nigeria explicitly bans the import of 17 categories of drugs (including Paracetamol, Aspirin, Vitamin B). By manufacturing these, you face ZERO legal foreign competition.</li><li><b>NHIA Procurement:</b> By producing locally, the project accesses the <b>National Health Insurance Authority (NHIA)</b> procurement window, securing volume offtake that importers cannot access.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "Implement blockchain 'Track and Trace'. **Strategy:** Use 'Vendor Managed Inventory' (VMI) with teaching hospitals to lock in supply.",
+                        drillDown: "<h3>Building Trust as a Moat</h3><p class='mb-2'>In a market saturated with fakes (15-40% of drugs), <b>Trust</b> is the most valuable commodity.</p><ul class='list-disc pl-5 mb-2'><li><b>WHO-GMP Compliance:</b> 90% of local facilities are sub-standard. Building a WHO-prequalified facility opens up procurement from UN agencies (UNICEF, Global Fund).</li><li><b>VMI Model:</b> Implement a 'Vendor Managed Inventory' system with major teaching hospitals to reduce their working capital and lock in our supply.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> FX volatility makes importing APIs expensive. <br><b>Mitigation:</b> Dedicate 20% capacity to export contract manufacturing to CFA zones.",
+                        drillDown: (levers) => `<h3>Hedging the API Risk</h3><p class='mb-2'>Pharma manufacturing in Nigeria is effectively an FX arbitrage business because 95% of Active Pharmaceutical Ingredients (APIs) are imported.</p><div class='bg-rose-50 p-2 rounded mb-2 border border-rose-200 text-xs'><b>Current FX Risk Setting:</b> ${levers.fx}% - ${levers.fx > 40 ? "CRITICAL: Import costs are skyrocketing." : "Manageable."}</div><ul class='list-disc pl-5 mb-2'><li><b>Natural Hedge:</b> Dedicate 20% of production lines to Contract Manufacturing for global brands selling into Francophone West Africa (CFA Franc is pegged to Euro). This creates a Euro revenue stream to pay for API imports.</li><li><b>Strategic Stockpiling:</b> Maintain 6-9 months of API inventory (vs standard 3 months) to buffer against short-term Naira volatility.</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Locate in a Special Economic Zone (SEZ). **Strategy:** Leverage the NAFDAC '5+5' policy which mandates migration to local manufacturing.",
+                        drillDown: "<h3>Regulatory Fast-Tracking</h3><p class='mb-2'>Time-to-market is critical. Standard NAFDAC drug registration takes 12-18 months.</p><ul class='list-disc pl-5 mb-2'><li><b>The 5+5 Policy:</b> NAFDAC's policy mandates that pharmaceutical importers must migrate to local manufacturing within 5 years. This regulatory clock is ticking for competitors, forcing them to contract manufacture with us.</li><li><b>The SEZ Advantage:</b> Locating in Lekki grants exemption from import duties on machinery (saving 20% CAPEX) and corporate tax holidays.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "FX Scarcity for APIs", impact: "High", mitigation: "Prioritize local sourcing of excipients; dedicate portion of production for export to generate FX." },
+                        { risk: "Fake Drugs Competition", impact: "High", mitigation: "Partner with NAFDAC for serialization/track-and-trace technology to guarantee authenticity." },
+                        { risk: "Regulatory Delays", impact: "Medium", mitigation: "Engage early with NAFDAC; utilize Special Economic Zone (SEZ) fast-track benefits." }
+                    ]
+                },
+                details: "High Readiness. Focus on Formulation + API integration. Import bans on finished goods drive local production value."
+            },
+            {
+                id: 3,
+                title: "Steel Rebar Mfg",
+                country: "Côte d’Ivoire",
+                sector: "Manufacturing",
+                baseRevenue: 45,
+                baseEbitdaMargin: 0.15,
+                capex: 18,
+                status: "Go",
+                icon: "Construction",
+                riskFactor: 0.14,
+                confidence: 78,
+                investmentReady: true,
+                sensitivity: { fx: 1.0, capacity: 1.3, pricing: 0.8 },
+                financialDefs: {
+                    revenue: "Targeting $45M from 50k MT/yr output. Driven by Abidjan's infrastructure boom and export demand from landlocked Mali/Burkina Faso.",
+                    ebitda: "15% Margin secured by tariff arbitrage: 0-5% duty on scrap/billet inputs vs 20% duty on finished rebar imports.",
+                    capex: "$18M for Induction Furnace and Rolling Mill infrastructure in the PEIA zone. Includes heavy power connection and scrap processing yard."
+                },
+                strategicInsights: {
+                    overview: "<h3>The Backbone of Urbanization</h3><p class='mb-2'>Abidjan is the construction capital of West Africa, driving a national steel demand of <b>530,000 MT/year</b>. This project establishes a <b>50,000 MT/year integrated rolling mill</b> in the PEIA zone.</p><p class='mb-2'>Unlike competitors relying on expensive imported billets, this plant features an <b>Induction Furnace</b> to melt local scrap, allowing it to capture the entire value chain margin and undercut importers.</p>"
+                },
+                swot: {
+                    strengths: ["450k+ MT demand", "Strategic Abidjan location", "Duty advantages"],
+                    weaknesses: ["Energy fluctuations", "Finite local scrap"],
+                    opportunities: ["Landlocked export markets", "Infrastructure boom"],
+                    threats: ["Asian import dumping", "Political instability"]
+                },
+                swotDetails: {
+                    strengths: "<b>Robust Demand:</b> Local demand exceeds 530,000 MT/year, fueled by mega-projects like the Abidjan Metro and the Cocoa Towers. The market is physically expanding, not just replacing imports. <br><br><b>Strategic Location:</b> Proximity to the Abidjan port reduces logistics costs for imported billets, while the rail link provides direct, cheap access to the northern hinterland. <br><br><b>Fiscal Arbitrage:</b> The duty structure (0-5% on inputs vs 20% on finished rebar) effectively guarantees a 15% gross margin spread before operational efficiency is even considered.",
+                    weaknesses: "<b>Energy Intensity:</b> Electric Arc Furnaces (EAF) are massive power consumers. Grid fluctuations in Abidjan can lead to 'cold heats', reducing efficiency and damaging electrodes. <br><br><b>Scrap Supply Limits:</b> Local scrap availability is finite (~220k MT). As more mini-mills open, competition for scrap will intensify, potentially driving up local feedstock prices and forcing reliance on more expensive imported billets.",
+                    opportunities: "<b>Landlocked Premium:</b> Steel prices in Mali (Bamako) and Burkina Faso (Ouagadougou) are $150-$200/MT higher than port prices due to transport costs. Utilizing the rail line allows the project to capture this logistics premium while undercutting truckers. <br><br><b>Infrastructure Pipeline:</b> The Ivorian government's National Development Plan (PND) allocates billions to infrastructure, ensuring a sustained 5-10 year demand window for long steel products.",
+                    threats: "<b>Asian Dumping:</b> Chinese and Turkish steel mills often dump excess capacity into West Africa at below-cost prices. While the 20% duty helps, aggressive dumping can still erode margins. <br><br><b>Political Instability in Export Markets:</b> The primary export markets (Mali, Burkina Faso) are currently under military juntas. Border closures or sanctions could instantly cut off 40% of the target market."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "Local demand is 530k MT/yr. **Strategy:** Export to landlocked Mali/Burkina Faso where prices are $150/MT higher.",
+                        drillDown: "<h3>The Sahel Premium</h3><p class='mb-2'>The Abidjan market is competitive. The real margin is in the <b>Hinterland</b>.</p><ul class='list-disc pl-5 mb-2'><li><b>Landlocked Premium:</b> Steel prices in Bamako (Mali) and Ouagadougou (Burkina) are $150-200/MT higher than port cities due to transport costs.</li><li><b>Logistics Advantage:</b> Using the Abidjan-Ouagadougou rail link allows bulk transport cheaper than trucking. This allows us to capture the logistics premium while undercutting truck-based importers.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "Scrap is the new gold. **Strategy:** Establish 'Upcountry Scrap Collection Centers' in secondary cities to bypass brokers.",
+                        drillDown: "<h3>Securing the Feedstock</h3><p class='mb-2'>A Rolling Mill without scrap/billets is a liability. Local scrap availability is finite (~220k MT).</p><ul class='list-disc pl-5 mb-2'><li><b>Bypass Brokers:</b> Don't buy from city brokers in Abidjan. Set up collection yards in Bouaké and Yamoussoukro to buy directly from collectors at a 15% discount.</li><li><b>Hybrid Model:</b> Maintain a 50/50 mix capability. Use local scrap when cheap; import billets from Turkey/China when global steel prices dip.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> Energy fluctuations destroy furnace electrodes. <br><b>Mitigation:</b> Negotiate a 'Take-or-Pay' medium-voltage line with the CIP.",
+                        drillDown: (levers) => `<h3>Energy Security Protocol</h3><p class='mb-2'>Energy is the second highest cost after raw materials. Grid instability causes 'cold heats'.</p><ul class='list-disc pl-5 mb-2'><li><b>Priority Dispatch:</b> Negotiate a dedicated medium-voltage line with the CIP (Ivorian Power Company) with a 'Take-or-Pay' clause to guarantee priority dispatch during load shedding.</li><li><b>Shift Optimization:</b> Run the melting operations (highest energy intensity) during off-peak night hours to benefit from lower industrial tariffs.</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Asian dumping threatens margins. **Strategy:** Leverage the ECOWAS Common External Tariff (CET) for 20% protection.",
+                        drillDown: "<h3>The Tariff Wall</h3><p class='mb-2'>We rely on the fiscal spread between raw materials and finished goods.</p><ul class='list-disc pl-5 mb-2'><li><b>CET Protection:</b> Leverage the ECOWAS Common External Tariff (CET). Finished steel faces 20% duty + levies. We import scrap/billets at 0-5%. This 15% fiscal spread is our gross margin floor.</li><li><b>Anti-Dumping:</b> Work with the Ivorian Association of Industries to petition for specific anti-dumping duties on Turkish rebar if import volumes spike.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "Scrap Availability", impact: "High", mitigation: "Establish formal scrap collection network across ECOWAS; Secure rights to decommissioned infra." },
+                        { risk: "Energy Costs", impact: "Medium", mitigation: "Negotiate bulk industrial tariff with CIP/Government; Optimize production shifts to off-peak hours." },
+                        { risk: "Cheap Asian Imports", impact: "Medium", mitigation: "Lobby for enforcement of anti-dumping duties; Focus on 'Made in ECOWAS' quality certification." }
+                    ]
+                },
+                details: "High Readiness. Import substitution play targeting the 235k-280k MT annual import gap."
+            },
+            {
+                id: 4,
+                title: "Tomato Processing",
+                country: "Togo",
+                sector: "Agri-Processing",
+                baseRevenue: 15,
+                baseEbitdaMargin: 0.12,
+                capex: 5,
+                status: "Caution",
+                icon: "Tomato",
+                riskFactor: 0.22,
+                confidence: 65,
+                investmentReady: true,
+                sensitivity: { fx: 0.5, capacity: 1.1, pricing: 1.4 },
+                financialDefs: {
+                    revenue: "$15M projection capturing Togo's $11.4M import gap and a slice of Ghana's $77.9M market. Focus on Triple Concentrate for B2B.",
+                    ebitda: "12% Margin. Thin due to seasonality, but optimized by reducing current 40% post-harvest losses via local processing.",
+                    capex: "$5M focused heavily on Cold Chain logistics (trucks, storage) and the processing line."
+                },
+                strategicInsights: {
+                    overview: "<h3>Solving the Rot</h3><p class='mb-2'>Togo produces tomatoes, but 40% rot in the fields due to lack of storage. This project is an <b>Agro-Industrial Intervention</b>. By placing a processing node directly in the Savanes region, we convert perishable waste into non-perishable <b>Triple Concentrate Paste</b>.</p><p class='mb-2'>This product serves the massive deficit in neighboring Ghana ($78M imports), offering a logistics-advantaged alternative to Italian and Chinese concentrate.</p>"
+                },
+                swot: {
+                    strengths: ["Agro-climatic suitability", "No local industrial player"],
+                    weaknesses: ["Post-harvest losses", "Seasonality"],
+                    opportunities: ["Regional export (Ghana)", "Import substitution"],
+                    threats: ["Pests", "Supply aggregation"]
+                },
+                swotDetails: {
+                    strengths: "<b>Agro-Climatic Advantage:</b> The Savanes region offers ideal growing conditions for industrial tomato varieties. The soil profile and solar irradiance support high Brix levels (sugar content), critical for paste efficiency. <br><br><b>Zero Competition:</b> There is currently no industrial-scale tomato processor in Togo. The project benefits from 'First Mover Advantage', allowing it to define pricing and lock in the best outgrower farmers.",
+                    weaknesses: "<b>Post-Harvest Waste:</b> Currently, 40% of the tomato harvest rots due to poor logistics and lack of storage. This represents millions of dollars in lost value that the project must technically solve to be profitable. <br><br><b>Extreme Seasonality:</b> The tomato harvest window is short (Dec-April). Without a mitigation strategy, the $5M factory risks sitting idle for 7 months a year, destroying Return on Capital Employed (ROCE).",
+                    opportunities: "<b>The Ghana Prize:</b> Neighboring Ghana imports $78M of tomato paste annually. Togo's proximity allows for trucking paste to Accra at a fraction of the cost of shipping it from Italy or China, creating a massive export opportunity. <br><br><b>Value Ladder:</b> Starting with bulk triple concentrate (B2B), the project can vertically integrate into consumer-facing ketchup and sauces (B2C), where margins are significantly higher (25%+ vs 12%).",
+                    threats: "<b>Biological Risk:</b> Pests like *Tuta Absoluta* can wipe out 80% of a crop in weeks. Reliance on smallholder farmers who may lack access to pesticides makes this a systemic risk. <br><br><b>Side-Selling:</b> The 'Loyalty' problem. When fresh market prices spike, farmers often break contracts and sell to local traders instead of the factory, leaving the plant without feedstock. Enforceable contracts and community engagement are critical."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "The prize is Ghana ($78M imports). **Strategy:** Supply 200L aseptic drums to Ghanaian repackers.",
+                        drillDown: "<h3>Regional Dominance Strategy</h3><p class='mb-2'>The local Togolese market is the baseline, but the <b>Ghanaian market ($77.9M)</b> is the growth engine.</p><ul class='list-disc pl-5 mb-2'><li><b>B2B Focus:</b> We do not fight for supermarket shelf space. We sell 200L aseptic drums of concentrate to Ghanaian repackers (like Gino/Tasty Tom) who currently import from China.</li><li><b>Competitor Analysis:</b> We offer them shorter lead times and zero FX headache, undercutting Italian imports by removing the $1,500/container freight cost.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "Logistics kills fresh produce. **Strategy:** Deploy 'Daughter Stations' for mobile pre-processing at the farm gate.",
+                        drillDown: "<h3>The Mother-and-Daughter Model</h3><p class='mb-2'>A central factory cannot work if the tomatoes don't arrive. Transporting fresh tomatoes over bad roads leads to soup, not paste.</p><ul class='list-disc pl-5 mb-2'><li><b>Daughter Stations:</b> Deploy mobile pre-processing units to crush tomatoes at the farm gate, reducing volume by 80% before transport. This slashes logistics costs and spoilage.</li><li><b>Cold Chain:</b> Invest in a fleet of refrigerated trucks to transport the pre-processed pulp to the central 'Mother' evaporation unit.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> Crop failure via Pests (*Tuta Absoluta*). <br><b>Mitigation:</b> Operate a 500-hectare Nucleus Farm for baseload supply.",
+                        drillDown: (levers) => `<h3>Biological Risk Protocol</h3><p class='mb-2'>Pests and seasonality are the killers of agro-projects.</p><ul class='list-disc pl-5 mb-2'><li><b>Nucleus Farm:</b> Do not rely 100% on smallholders. Operate a 500-hectare Nucleus Farm to guarantee 30% of baseload feedstock using resistant hybrid seeds and drip irrigation.</li><li><b>Seasonality Fix:</b> During the off-season (May-Nov), the line must be convertible to process Mango or Pineapple concentrate to keep capacity utilization above 60%.</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Export rules are complex. **Strategy:** Ensure 100% compliance with ETLS Rules of Origin for duty-free access.",
+                        drillDown: "<h3>ETLS Origin Rules</h3><p class='mb-2'>To sell to Ghana duty-free, we must prove the product is Togolese.</p><ul class='list-disc pl-5 mb-2'><li><b>Rule of Origin:</b> Ensure 100% compliance with ECOWAS Rules of Origin. Chinese paste re-bagged in Togo does not qualify; our paste made from Togolese tomatoes does.</li><li><b>Certification:</b> Secure FDA (Ghana) certification for the factory immediately to prevent non-tariff barriers at the Aflao border.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "Seasonality/Supply Gaps", impact: "High", mitigation: "Implement 'Outgrower Schemes' with irrigation to ensure 2-3 harvest cycles per year." },
+                        { risk: "Post-Harvest Losses", impact: "Medium", mitigation: "De-centralized aggregation centers near farms to process into puree immediately." },
+                        { risk: "Pest Infestation", impact: "Medium", mitigation: "Introduce resistant seed varieties and provide extension services to partner farmers." }
+                    ]
+                },
+                details: "Medium-High Readiness. Conditional Go pending validation of raw material aggregation strategy."
+            },
+            {
+                id: 5,
+                title: "Solar Panel Mfg",
+                country: "Africa (SEZ)",
+                sector: "Energy",
+                baseRevenue: 100,
+                baseEbitdaMargin: 0.10,
+                capex: 40,
+                status: "Caution",
+                icon: "Sun",
+                riskFactor: 0.25,
+                confidence: 60,
+                investmentReady: true,
+                sensitivity: { fx: 0.8, capacity: 1.6, pricing: 1.0 },
+                financialDefs: {
+                    revenue: "Sales of PV Modules. Volume-driven business targeting the 600M Africans without electricity.",
+                    ebitda: "Operating profit after manufacturing costs. Margins are thin (10%) due to global competition.",
+                    capex: "$40M for automated stringing and lamination lines. Technology becomes obsolete every 3-5 years."
+                },
+                strategicInsights: {
+                    overview: "<h3>Electrifying the Continent</h3><p class='mb-2'>600M Africans are off-grid. This is not a tech play; it is a <b>Volume Assembly Play</b>. Located in a Special Economic Zone (SEZ), this facility imports cells duty-free and assembles panels for the booming mini-grid and home-solar market.</p><p class='mb-2'>By bypassing the 20%+ tariffs that hit finished panel imports, and leveraging 'Local Content' scoring in World Bank tenders, this project secures a competitive edge over Chinese imports.</p>"
+                },
+                swot: {
+                    strengths: ["Massive energy gap", "SEZ incentives"],
+                    weaknesses: ["Global price volatility", "Chinese dominance"],
+                    opportunities: ["AfCFTA exports", "$15B market"],
+                    threats: ["Tech obsolescence", "Subsidy shifts"]
+                },
+                swotDetails: {
+                    strengths: "<b>Unmet Demand:</b> The fundamental driver is the 600M people without power. This creates a structural, multi-decade demand for PV modules that is independent of economic cycles. <br><br><b>SEZ Advantage:</b> Locating in a Special Economic Zone provides a critical cost shield: 0% CIT, 0% import duty on cells/glass, and 0% VAT. This fiscal stack is the only way to compete with Chinese pricing.",
+                    weaknesses: "<b>Price Taker:</b> The project has zero pricing power. Global panel prices are set in China. If tier-1 Chinese manufacturers drop prices by 10%, this project must follow or die, compressing margins instantly. <br><br><b>Low Value Add:</b> Module assembly is the lowest value step in the solar chain (Cell production is the high value). This limits the economic moat and makes the project vulnerable to tariff changes.",
+                    opportunities: "<b>AfCFTA Market Access:</b> The African Continental Free Trade Area allows duty-free export to other African nations. This gives the project a 15-20% landed cost advantage over Chinese imports in markets like Kenya and South Africa. <br><br><b>Development Finance:</b> DFIs (World Bank, AfDB) are aggressively funding mini-grids. Positioning as a 'Local Manufacturer' grants preferential access to these billion-dollar tenders via 'Local Content' scoring.",
+                    threats: "<b>Technology Obsolescence:</b> Solar tech evolves rapidly (Poly -> Mono -> PERC -> TopCon -> HJT). A $40M production line can become obsolete in 3 years. Failure to budget for continuous CAPEX upgrades is a fatal error. <br><br><b>State Subsidies:</b> Chinese manufacturers benefit from massive state subsidies that allow them to sell below cost to kill competitors. No private African firm can win a price war against the Chinese state."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "You cannot beat China on price. **Strategy:** Target DFI-funded Utility/Government tenders.",
+                        drillDown: "<h3>The DFI Procurement Window</h3><p class='mb-2'>The alpha is in <b>Government Procurement</b> funded by World Bank/AfDB.</p><ul class='list-disc pl-5 mb-2'><li><b>Local Content Laws:</b> These tenders often have strict 'Local Content' scoring. A 'Made in Africa' panel wins the bid even at a 10% price premium over Chinese imports.</li><li><b>Rural Electrification:</b> Target the Rural Electrification Agencies (REA) directly. Their mandate is not just power, but local job creation.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "Tech evolves fast. **Strategy:** Build an 'Agile Line' compatible with M10 and G12 wafer sizes.",
+                        drillDown: "<h3>Agile Manufacturing</h3><p class='mb-2'>The risk is building a factory for yesterday's technology (e.g., Polycrystalline).</p><ul class='list-disc pl-5 mb-2'><li><b>Tech Agnosticism:</b> The line must be 'Technology Agnostic'. We invest in flexible stringers compatible with M10 and G12 wafer sizes, allowing us to pivot from PERC to TopCon technology without scrapping the entire factory.</li><li><b>SKD vs CKD:</b> Start with Semi-Knocked Down (SKD) kits to train labor, then move to Completely Knocked Down (CKD) assembly to maximize value add.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> Technology Obsolescence. <br><b>Mitigation:</b> Leasing model for key machinery to allow upgrades every 3 years.",
+                        drillDown: (levers) => `<h3>Future-Proofing the Factory</h3><p class='mb-2'>Solar panels improve in efficiency every 18 months. A static factory is a dying factory.</p><ul class='list-disc pl-5 mb-2'><li><b>Leasing Strategy:</b> Avoid CAPEX lock-in. Lease the stringing and lamination machines from top vendors (like Jinchen/Ecoprogetti) so they can be swapped out for newer models.</li><li><b>Value Add Focus:</b> Focus on 'Last Mile' assembly value add (junction boxes, aluminum framing) which is technologically stable compared to the cells themselves.</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Margins are thin. **Strategy:** The SEZ 0% Tax/Duty status is non-negotiable for survival.",
+                        drillDown: "<h3>Fiscal Shielding</h3><p class='mb-2'>This project cannot survive standard corporate tax rates.</p><ul class='list-disc pl-5 mb-2'><li><b>SEZ Status:</b> The SEZ status provides 0% Corporate Income Tax and 0% VAT. This fiscal stack is the only way to compete with subsidized Chinese pricing.</li><li><b>AfCFTA Rules:</b> Ensure strict adherence to the 40% local value-add rule to qualify for duty-free export under the AfCFTA regime.</li></ul>"
+                    }
+                ],
+                details: "Medium Readiness. High volume/low margin. Requires strong technology partner and offtake guarantees."
+            },
+            {
+                id: 6,
+                title: "Pasta Processing",
+                country: "Togo",
+                sector: "Food Processing",
+                baseRevenue: 26.5, 
+                baseEbitdaMargin: 0.14,
+                capex: 10,
+                status: "Caution",
+                icon: "Wheat",
+                riskFactor: 0.18,
+                confidence: 62,
+                investmentReady: true,
+                sensitivity: { fx: 1.5, capacity: 0.9, pricing: 1.2 }, 
+                financialDefs: {
+                    revenue: "Sales of Dry Pasta (Spaghetti, Macaroni). Direct substitute for the $22.7M of pasta currently imported into Togo.",
+                    ebitda: "Operating earnings. Highly sensitive to the cost of imported Durum Wheat (FX risk). 14% margin assumes stable wheat prices.",
+                    capex: "<b>$10M Investment.</b> Strategic allocation: <br>• <b>35% ($3.5M) for Wheat Silos</b> to store 3 months of grain (Volatility Hedge). <br>• <b>45%</b> for Buhler Milling/Extrusion lines. <br>• <b>20%</b> for Packaging/Warehousing."
+                },
+                strategicInsights: {
+                    overview: "<h3>Feeding the Sahel</h3><p class='mb-2'>Pasta is the new rice in West Africa—fast, cheap, and non-perishable. This project leverages Lomé's deep-water port to import wheat efficiently, mill it, and extrude pasta. The strategic angle is not just feeding Togo (too small), but acting as the <b>Carbohydrate Battery</b> for landlocked Burkina Faso and Niger.</p><p class='mb-2'>By manufacturing at the port and trucking north, we undercut the lead times and logistics costs of Turkish imports, offering a fresher product with better working capital terms for distributors.</p>"
+                },
+                swot: {
+                    strengths: ["Staple food growth", "Import substitution"],
+                    weaknesses: ["100% Wheat dependency", "Price sensitive market"],
+                    opportunities: ["Export to Benin/Ghana", "Brand building"],
+                    threats: ["Global wheat prices", "Foreign brands"]
+                },
+                swotDetails: {
+                    strengths: "<b>Dietary Shift:</b> Rapid urbanization is driving a permanent dietary shift from labor-intensive tubers (yams) to convenient, fast-cooking pasta. Demand growth (8% CAGR) is structural and outpaces GDP. <br><br><b>Proof of Market:</b> The $22.7M annual import bill is hard evidence of existing demand. The market does not need to be created; the demand just needs to be intercepted.",
+                    weaknesses: "<b>Zero Feedstock Control:</b> Togo produces 0% of its Durum Wheat. The project is entirely dependent on global markets (Canada, Russia, Ukraine). It is a price-taker on its primary cost driver, with no ability to substitute local grains (cassava flour degrades pasta quality). <br><br><b>Currency Mismatch:</b> This is the project's Achilles heel. 70% of costs (Wheat) are in USD, while 100% of local sales are in CFA. Any devaluation of the CFA directly destroys the gross margin.",
+                    opportunities: "<b>Regional Hinterland:</b> Lomé's efficient port makes it the ideal gateway to supply landlocked Burkina Faso and Niger. Trucking finished pasta north from Lomé is cheaper than importing it via Lagos or Abidjan, offering a competitive edge in the Sahel. <br><br><b>Brand Loyalty:</b> The market is currently dominated by generic Turkish imports. Creating a local brand that resonates culturally (with smaller, affordable pack sizes for the mass market) can build pricing power.",
+                    threats: "<b>Geopolitical Shocks:</b> As seen during the Ukraine war, a disruption in global wheat supply can double prices overnight. Without massive working capital to hedge, the factory could go bankrupt in 3 months. <br><br><b>Turkish Subsidies:</b> Turkey subsidizes its pasta exporters to earn hard currency. They can often land pasta in Lomé cheaper than the cost of production. Anti-dumping tariffs are the only defense against this."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "Togo is the gateway. **Strategy:** The Transit Economy. Supply landlocked Burkina Faso and Niger cheaper than Turkish imports.",
+                        drillDown: "<h3>The Hinterland Strategy</h3><p class='mb-2'>We beat Turkish imports on <b>Lead Time and Logistics</b>.</p><ul class='list-disc pl-5 mb-2'><li><b>Transit Economics:</b> A distributor in Ouagadougou can get our pasta in 2 days via truck vs 45 days via sea/rail from Turkey. We reduce their working capital cycle.</li><li><b>Brand tiers:</b> Develop a 'Mass Market' brand (bulk packaging) for open markets and a 'Premium' brand for supermarkets to capture diverse price points.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "Wheat is the killer variable. **Strategy:** Build massive silo capacity (50k MT) to buy the dip in global markets.",
+                        drillDown: "<h3>Silo Strategy as Alpha</h3><p class='mb-2'>This is not just a food factory; it is a commodity trading play.</p><ul class='list-disc pl-5 mb-2'><li><b>Silo Advantage:</b> Most local millers have 2-4 weeks storage. Building 3-4 months silo capacity allows you to buy at harvest lows and run during price spikes when competitors are squeezed.</li><li><b>Optionality:</b> Install a flour mill. If pasta demand drops, sell semolina/flour to local bakeries to keep utilization high.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> FX devaluation raises wheat costs. <br><b>Mitigation:</b> The 'Flour-for-Forex' model via cross-border trade.",
+                        drillDown: (levers) => `<h3>The FX Hedge</h3><p class='mb-2'>Wheat is priced in USD. Revenue is in CFA. This mismatch is the project's biggest threat.</p><div class='bg-rose-50 p-2 rounded mb-2 border border-rose-200 text-xs'><b>Current FX Risk:</b> ${levers.fx}%. ${levers.fx > 20 ? "High Danger." : "Stable."}</div><ul class='list-disc pl-5 mb-2'><li><b>Export Requirement:</b> We export bran (milling byproduct) to cattle feedlots in the north for CFA, but we export high-end pasta to Ghana/Benin borders for informal USD trade liquidity.</li><li><b>Forward Contracts:</b> Use financial hedging instruments for wheat procurement to lock in prices 6 months out.</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Turkey subsidizes exports. **Strategy:** Use Fortification Standards as a non-tariff barrier against imports.",
+                        drillDown: "<h3>Protectionist Strategy</h3><p class='mb-2'>We use compliance as a weapon.</p><ul class='list-disc pl-5 mb-2'><li><b>Fortification Standards:</b> We lobby for strict enforcement of micronutrient fortification (Vitamin A). Grey market imports often fail this test, allowing them to be seized at the border.</li><li><b>Tariff Wall:</b> Work with the Association of Togolese Industries to lobby for a 35% tariff on imported pasta (up from 20%), citing 'Infant Industry Protection'.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "Wheat Import/FX Risk", impact: "High", mitigation: "Hedging strategies for wheat futures; Export >40% of output to earn FX." },
+                        { risk: "Price Sensitivity", impact: "Medium", mitigation: "Develop tiered branding: Premium packaging for urban, low-cost bulk for rural." },
+                        { risk: "Competition (Turkey)", impact: "Medium", mitigation: "Lobby for protective tariffs on imported finished pasta." }
+                    ]
+                },
+                details: "Medium Readiness. Verify-before-belief. FX risk on wheat imports is a major hurdle."
+            },
+            {
+                id: 7,
+                title: "Salt Refinery",
+                country: "Togo",
+                sector: "Industrial",
+                baseRevenue: 18,
+                baseEbitdaMargin: 0.08,
+                capex: 8,
+                status: "No Go",
+                icon: "Droplet",
+                riskFactor: 0.28,
+                confidence: 40,
+                investmentReady: false,
+                sensitivity: { fx: 0.4, capacity: 1.0, pricing: 1.5 },
+                financialDefs: {
+                    revenue: "Sales of Industrial and Edible Salt. Market is fragmented with low unit prices.",
+                    ebitda: "Operational profit. Very low (8%) due to high energy costs for refining and cheap competition from Senegal/Ghana.",
+                    capex: "<b>$8M Investment.</b> Technical allocation: <br>• <b>50% ($4M) for Vacuum Evaporation Plant</b>. This technology ensures 99.9% purity required to beat Senegalese imports. <br>• <b>30%</b> for Energy/Drying. <br>• <b>20%</b> for Logistics."
+                },
+                strategicInsights: {
+                    overview: "<h3>The Chemical Precursor</h3><p class='mb-2'>Stop thinking about table salt. The money is in <b>Industrial Grade (99.9%) NaCl</b>. West Africa's textile, soap, and future petrochemical industries are importing high-purity salt because local artisanal product is too dirty. This refinery bridges that quality gap.</p><p class='mb-2'>Using <b>Vacuum Evaporation Technology</b>, this project creates a product that is not a commodity, but a chemical feedstock, commanding a premium over solar-dried salt from Senegal.</p>"
+                },
+                swot: {
+                    strengths: ["Regional demand", "Industrial needs"],
+                    weaknesses: ["Low margins", "Energy intensity"],
+                    opportunities: ["Chemical supply chain", "Value add"],
+                    threats: ["Cheaper imports", "Logistics costs"]
+                },
+                swotDetails: {
+                    strengths: "<b>Inelastic Demand:</b> Salt is a biological necessity. Demand volume is perfectly stable and grows in lockstep with population, providing a predictable revenue floor. <br><br><b>Quality Gap:</b> West Africa is a net importer of *high-quality* industrial salt (99.9% NaCl). Local artisanal salt (96% NaCl) is too impure for industrial use (textiles, soap), creating a specific niche for a modern refinery.",
+                    weaknesses: "<b>Energy Trap:</b> The Vacuum Evaporation process involves boiling off water to crystallize salt. This is thermodynamically expensive. Energy costs can constitute 40-50% of OPEX. If gas prices rise, the plant becomes uncompetitive against solar-evaporated salt from drier climates (Senegal/Egypt). <br><br><b>Razor-Thin Margins:</b> At 8% EBITDA, there is no room for error. A minor logistics delay or a small increase in packaging costs pushes the P&L into the red.",
+                    opportunities: "<b>Chemical Integration:</b> The real play is not table salt, but the Chlor-Alkali chain. High-purity salt is the feedstock for Caustic Soda and PVC. Positioning this refinery as the upstream asset for a future chemical park unlocks significantly higher value. <br><br><b>Formalization:</b> The market is 80% informal. A brand that guarantees iodine content (health compliance) and free-flowing properties can capture the middle-class consumer willing to pay a small premium for hygiene.",
+                    threats: "<b>Senegalese Dominance:</b> Senegal has a massive natural advantage (Pink Lake) with solar evaporation. They can land salt in Togo cheaper than it costs to refine it locally. Competing on price is suicide. <br><br><b>Logistics Weight:</b> Salt is heavy and cheap. Transport costs often exceed the value of the product itself. If the refinery is not located immediately adjacent to the port/market, trucking costs will destroy the margin."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "Table salt is a race to the bottom. **Strategy:** Target the 5 major textile and soap mills.",
+                        drillDown: "<h3>Pivot to Value</h3><p class='mb-2'>Selling 500g sachets of table salt competes with informal artisans. There is no margin there.</p><ul class='list-disc pl-5 mb-2'><li><b>Industrial Focus:</b> Target the textile dyeing, soap manufacturing (Unilever/PZ Cussons), and future Chlor-Alkali (Caustic Soda) plants. They need 99.9% pure salt and pay a premium for consistency.</li><li><b>Bulk Contracts:</b> Secure 5-year 'Take-or-Pay' contracts with these industries to guarantee volume.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "Energy is 40% of OPEX. **Strategy:** Co-locate with a power plant to use Waste Heat for evaporation.",
+                        drillDown: "<h3>Energy Optimization</h3><p class='mb-2'>Vacuum evaporation is expensive. If we pay grid prices for power, we die.</p><ul class='list-disc pl-5 mb-2'><li><b>Waste Heat Recovery:</b> We co-locate with an industrial heat source (like a power plant or cement kiln) to use <b>Waste Heat</b> for the evaporation process, cutting OPEX by 40%.</li><li><b>Logistics:</b> The plant must be at the Port or the Mine. There is no middle ground. Transporting salt more than 100km kills the margin.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> Senegalese Dumping. <br><b>Mitigation:</b> Specialization in Pharmaceutical and Chemical Grade Salt.",
+                        drillDown: (levers) => `<h3>Differentiation Protocol</h3><p class='mb-2'>We cannot beat Senegal on volume or price. We beat them on Chemistry.</p><ul class='list-disc pl-5 mb-2'><li><b>Purity Play:</b> Senegal produces volume solar salt. We produce <b>Pharmaceutical and Chemical Grade</b> salt. We don't compete on price; we compete on Purity.</li><li><b>Certification:</b> Obtain ISO certification immediately to become the only approved supplier for multinational industrial clients.</li></ul>`
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Public Health mandate. **Strategy:** Secure exclusive rights to supply 'State-Certified' iodized salt.",
+                        drillDown: "<h3>The Public Health Partner</h3><p class='mb-2'>Goiter and iodine deficiency are public health crises.</p><ul class='list-disc pl-5 mb-2'><li><b>Iodization Mandates:</b> Position as the government's partner in eradicating goiter. Secure exclusive rights to supply 'State-Certified' iodized salt for public health programs.</li><li><b>Enforcement:</b> Push for bans on the sale of non-iodized 'market salt' to drive consumers to our formal, packaged product.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "Low Margins", impact: "High", mitigation: "Pivot to high-value Industrial Salt for chemical industries rather than table salt." },
+                        { risk: "Energy Costs", impact: "High", mitigation: "Must co-locate with cheap energy source or use solar evaporation methods." },
+                        { risk: "Logistics", impact: "Medium", mitigation: "Secure bulk transport contracts to minimize freight costs per ton." }
+                    ]
+                },
+                details: "Low Readiness. Margins too thin. Strategic priority is low compared to other assets."
+            },
+            {
+                id: 8,
+                title: "Phosphate Production",
+                country: "Togo",
+                sector: "Mining",
+                baseRevenue: 280,
+                baseEbitdaMargin: 0.25,
+                capex: 150,
+                status: "No Go",
+                icon: "Pickaxe",
+                riskFactor: 0.35,
+                confidence: 30,
+                investmentReady: false,
+                sensitivity: { fx: 0.6, capacity: 1.3, pricing: 1.4 },
+                financialDefs: {
+                    revenue: "Sales of Rock Phosphate and Fertilizer. High potential due to 7.5M MT regional demand, but requires massive scale.",
+                    ebitda: "Mining profit before financing/tax. 25% margin is attractive but contingent on global commodity prices and efficient extraction.",
+                    capex: "<b>$150M+ Investment.</b> Logistics Critical Path: <br>• <b>$40M allocated specifically for Rail Rehabilitation</b> to connect mine to port. <br>• <b>$60M</b> for Beneficiation Plant. <br>• <b>$50M</b> for Mining Fleet & Port Terminal."
+                },
+                strategicInsights: {
+                    overview: "<h3>Awakening the Giant</h3><p class='mb-2'>Togo holds one of the world's largest carbonatite phosphate reserves, yet it exports raw rock for pennies. This project is a <b>Vertical Integration Play</b>: Rehabilitate the mine, but more importantly, build a <b>Phosphoric Acid Plant</b> to capture 5x the value per tonne.</p><p class='mb-2'>West Africa imports 90% of its fertilizer. We are sitting on the feedstock. This asset is the key to the region's food security.</p>"
+                },
+                swot: {
+                    strengths: ["World-class deposits", "Fertilizer demand"],
+                    weaknesses: ["Feasibility study needed", "High CAPEX"],
+                    opportunities: ["Vertical integration (TSP)", "Strategic partners"],
+                    threats: ["Community relations", "Commodity crash"]
+                },
+                swotDetails: {
+                    strengths: "<b>Geological Giant:</b> Togo possesses one of the world's largest phosphate carbonatite deposits. The resource is not just theoretical; it has been mined for decades, proving the existence of the ore body. <br><br><b>Captive Regional Market:</b> West Africa soils are phosphorus-deficient. The region imports 90% of its fertilizer. A local producer has a structural logistics advantage over Moroccan or Russian imports.",
+                    weaknesses: "<b>The Data Vacuum:</b> The existing geological data is historical and not compliant with modern JORC/NI 43-101 standards. International banks cannot model the risk without this. The project is 'Un-bankable' until $3-5M is spent on new drilling. <br><br><b>Infrastructure Decay:</b> The dedicated rail line connecting the mine to the Kpeme wharf is dilapidated. Relying on trucking for millions of tonnes of rock is logistically impossible and economically ruinous.",
+                    opportunities: "<b>Downstream Value Add:</b> Exporting rock phosphate yields ~$100/ton. Converting it into Phosphoric Acid or TSP fertilizer yields ~$400-$600/ton. Vertical integration multiplies the revenue base by 4-6x and creates a strategic industrial asset. <br><br><b>Strategic Partnerships:</b> Global fertilizer majors (OCP, Mosaic) are seeking new reserves as their own deplete. A structured Joint Venture could bring both the capital and the technical expertise needed to revive the asset.",
+                    threats: "<b>Community License to Operate:</b> Mining in Togo has a legacy of environmental neglect. Local communities are hostile. Without a robust CSR framework and profit-sharing model, social unrest could blockade the mine, rendering the asset worthless. <br><br><b>Commodity Super-Cycle End:</b> Phosphate prices are volatile. If the project comes online during a price trough (supply glut), the high CAPEX debt servicing could crush the cash flow."
+                },
+                playbookModules: [
+                    { 
+                        title: "Market Opportunity Deep Dive", 
+                        icon: "Target", 
+                        content: "West Africa needs 7.5M MT of fertilizer. **Strategy:** Vertical Integration into TSP/DAP production.",
+                        drillDown: "<h3>Value Chain Capture</h3><p class='mb-2'>Selling Rock Phosphate is selling a raw rock. The money is in the chemical conversion.</p><ul class='list-disc pl-5 mb-2'><li><b>Import Substitution:</b> By producing TSP/DAP locally, we serve the massive Nigerian and Ivorian agriculture markets duty-free (ETLS), displacing Russian and Moroccan imports.</li><li><b>TSP Plant:</b> Build a Triple Super Phosphate plant to convert rock + acid into finished fertilizer.</li></ul>"
+                    },
+                    { 
+                        title: "Operational & Logistics Strategy", 
+                        icon: "Factory", 
+                        content: "The mine is useless without the rail. **Strategy:** PPP model to rehabilitate the Kpeme rail link.",
+                        drillDown: "<h3>Logistics Rehabilitation</h3><p class='mb-2'>Moving millions of tons of rock requires rail. Trucks are not an option.</p><ul class='list-disc pl-5 mb-2'><li><b>Rail PPP:</b> The project scope includes a <b>Public-Private Partnership (PPP)</b> to rebuild the rail link to the Kpeme wharf. We control the logistics, we control the margin.</li><li><b>Beneficiation:</b> Upgrade the beneficiation plant to increase the P2O5 content of the rock, making it suitable for export and acid production.</li></ul>"
+                    },
+                    { 
+                        title: "Risk Mitigation Protocol", 
+                        icon: "Shield", 
+                        content: "<b>Risk:</b> The Feasibility Vacuum. <br><b>Mitigation:</b> Phase 1 is strictly De-risking via JORC drilling.",
+                        drillDown: "<h3>De-Risking Phase</h3><p class='mb-2'>We do not move dirt until the paper works.</p><ul class='list-disc pl-5 mb-2'><li><b>JORC Study:</b> Spend $5M on JORC drilling and metallurgy studies. This creates a valuable paper asset even before mining starts.</li><li><b>Community:</b> Implement comprehensive CSR and community engagement framework early to secure the 'Social License to Operate'.</li></ul>"
+                    },
+                    { 
+                        title: "Regulatory & Fiscal Strategy", 
+                        icon: "Gavel", 
+                        content: "Mining codes change. **Strategy:** Negotiate a Mining Convention with a 25-year stability clause.",
+                        drillDown: "<h3>Fiscal Stability</h3><p class='mb-2'>Mining is a 30-year game. We need 30-year rules.</p><ul class='list-disc pl-5 mb-2'><li><b>Stability Clause:</b> Negotiate a <b>Mining Convention</b> with a 25-year fiscal stability clause, ratified by Parliament. This protects the project from future tax grabs or royalty hikes.</li><li><b>State Equity:</b> Structure the Government's free-carry equity (usually 10%) upfront to align incentives.</li></ul>"
+                    }
+                ],
+                playbook: {
+                    mitigations: [
+                        { risk: "Feasibility Gap", impact: "Critical", mitigation: "Conduct full JORC-compliant mining feasibility study before any CAPEX commitment." },
+                        { risk: "Community Unrest", impact: "High", mitigation: "Implement comprehensive CSR and community engagement framework early." },
+                        { risk: "Price Crash", impact: "High", mitigation: "Vertical integration into fertilizer production to capture value chain margin." }
+                    ]
+                },
+                details: "Low Readiness. Not investment ready. Requires detailed feasibility study before reconsidering."
+            }
+        ];
+
+        // --- HELPER LOGIC ---
+        function calculateProjectStatus(project, simData, currentScenario, levers) {
+            if (!simData) return { text: project.status, reason: "", color: "gray" };
+
+            let metricKey = 'p50'; 
+            if (currentScenario === 'adverse') metricKey = 'p10';
+            if (currentScenario === 'best') metricKey = 'p90';
+
+            const margin = (simData[metricKey] / simData.revP50) * 100;
+
+            let computedStatus = project.status;
+            let reason = "";
+            let color = "";
+
+            const isFxSensitive = project.sensitivity.fx > 1.2;
+            const isCapSensitive = project.sensitivity.capacity > 1.2;
+            const isPriceSensitive = project.sensitivity.pricing > 1.2;
+
+            if (project.investmentReady === false) {
+                 computedStatus = "No Go";
+                 color = "rose";
+                 reason = `BLOCKED: This ${project.title} project is not investment ready. It requires a detailed Feasibility Study before any financial simulation is valid.`;
+            } else if (margin < 10) {
+                computedStatus = "No Go";
+                color = "rose";
+                if (isFxSensitive && levers.fx > 30) reason = `CRITICAL FAILURE: High FX volatility (${levers.fx}%) has ballooned import costs.`;
+                else if (isCapSensitive && levers.utilization < 70) reason = `CRITICAL FAILURE: Low utilization (${levers.utilization}%) triggered negative operating leverage.`;
+                else if (isPriceSensitive && levers.pricing < 90) reason = `CRITICAL FAILURE: Market pricing collapse.`;
+                else reason = "CRITICAL: Combined stress factors have eroded all profitability.";
+            } else if (margin < 15) {
+                computedStatus = "Caution";
+                color = "amber";
+                reason = `WARNING: Thin buffers. Any further shock will push this project into loss-making territory.`;
+            } else {
+                computedStatus = "Go";
+                color = "emerald";
+                reason = "GO: Robust financial health. Margins are sufficient to absorb market shocks.";
+            }
+
+            return { text: computedStatus, reason, color };
+        }
+
+        // --- SIMULATION LOGIC ---
+        function runSimulation(project, levers) {
+            const iterations = 1000;
+            const results = [];
+            const capacityUtil = levers.utilization / 100; 
+            const fxRisk = levers.fx / 100; 
+            const priceIndex = levers.pricing / 100; 
+            const sensFX = project.sensitivity?.fx || 1.0;
+            const sensCap = project.sensitivity?.capacity || 1.0;
+            const sensPrice = project.sensitivity?.pricing || 1.0;
+            const capImpact = Math.pow(capacityUtil / 0.85, sensCap); 
+            const fxRevenueConstraint = 1 - (Math.max(0, fxRisk - 0.20) * 0.3 * sensFX); 
+            const fxMarginDrag = 1 - (Math.max(0, fxRisk - 0.20) * 0.4 * sensFX); 
+            const priceImpact = (priceIndex / 1.0) * sensPrice; 
+            for (let i = 0; i < iterations; i++) {
+                const rand = (Math.random() * 2 - 1) * project.riskFactor;
+                const simRevenue = project.baseRevenue * capImpact * priceImpact * fxRevenueConstraint * (1 + rand);
+                const simEbitda = simRevenue * project.baseEbitdaMargin * fxMarginDrag * (capacityUtil < 0.7 ? 0.8 : 1.0);
+                results.push({ rev: simRevenue, ebitda: simEbitda });
+            }
+            results.sort((a, b) => a.ebitda - b.ebitda);
+            return {
+                p10: results[Math.floor(iterations * 0.1)].ebitda,
+                p50: results[Math.floor(iterations * 0.5)].ebitda,
+                p90: results[Math.floor(iterations * 0.9)].ebitda,
+                revP50: results[Math.floor(iterations * 0.5)].rev
+            };
+        }
+
+        // --- COMPONENTS ---
+
+        const Badge = ({ statusData }) => {
+            const styles = {
+                "emerald": "bg-emerald-100 text-emerald-700 border-emerald-200",
+                "amber": "bg-amber-100 text-amber-700 border-amber-200",
+                "rose": "bg-rose-100 text-rose-700 border-rose-200",
+                "gray": "bg-gray-100 text-gray-700 border-gray-200"
+            };
+            // Updated: Added responsive text size (text-[8px] for mobile), responsive padding, and whitespace-nowrap
+            return <span className={`px-1.5 py-0.5 sm:px-2 rounded text-[8px] sm:text-[10px] font-bold uppercase tracking-widest border shadow-sm whitespace-nowrap ${styles[statusData.color]}`}>{statusData.text}</span>;
+        };
+
+        const Metric = ({ label, value, subValue, change }) => (
+            <div className="flex flex-col p-2 -m-2 rounded">
+                <span className="text-[10px] uppercase text-slate-500 font-semibold tracking-wide">{label}</span>
+                <div className="flex items-baseline gap-2 mt-0.5">
+                    <span className="text-xl font-bold text-slate-800 tracking-tight">{value}</span>
+                    {change !== undefined && Math.abs(change) > 0.5 && (
+                        <span className={`text-[10px] font-bold flex items-center ${change >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+                            {change >= 0 ? <Icons.ArrowUp /> : <Icons.ArrowDown />} {Math.abs(change).toFixed(1)}%
+                        </span>
+                    )}
+                </div>
+                {subValue && <span className="text-xs text-slate-400 font-medium">{subValue}</span>}
+            </div>
+        );
+
+        const MonteCarloViz = ({ p10, p50, p90, max, activeScenario }) => {
+            const safeMax = max > 0 ? max : 1;
+            const toPct = (val) => Math.min(100, Math.max(0, (val / safeMax) * 100));
+            const p10Pos = toPct(p10);
+            const p50Pos = toPct(p50);
+            const p90Pos = toPct(p90);
+            let activePos = p50Pos;
+            if (activeScenario === 'adverse') activePos = p10Pos;
+            if (activeScenario === 'best') activePos = p90Pos;
+            return (
+                <div className="mt-5">
+                    <div className="flex justify-between items-end mb-2">
+                        <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">EBITDA Distribution</span>
+                        <div className="text-[10px] text-slate-400 tabular-nums">Range: <span className="text-slate-600 font-medium">${p10.toFixed(1)}</span> - <span className="text-slate-600 font-medium">${p90.toFixed(1)}</span></div>
+                    </div>
+                    <div className="relative h-6 bg-slate-100 rounded border border-slate-200 w-full overflow-hidden shadow-inner">
+                        <div className="absolute top-1/2 -translate-y-1/2 h-2 bg-blue-100 rounded-sm border border-blue-200" style={{ left: `${p10Pos}%`, width: `${Math.max(1, p90Pos - p10Pos)}%` }}></div>
+                        <div className="absolute top-0 bottom-0 w-1.5 bg-blue-600 shadow-md z-20 rounded-full" style={{ left: `${activePos}%` }}></div>
+                    </div>
+                </div>
+            );
+        };
+
+        const SimpleTextModal = ({ title, content, onClose }) => (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onClick={onClose}>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} onClick={(e) => e.stopPropagation()} className="bg-white border border-slate-200 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden p-6 relative max-h-[85vh] flex flex-col">
+                     <div className="flex justify-between items-start mb-4 flex-shrink-0">
+                        <h3 className="text-lg font-bold text-slate-800 pr-8">{title}</h3>
+                        <button onClick={onClose} className="text-slate-400 hover:text-slate-600"><Icons.Close /></button>
+                     </div>
+                     <div className="text-sm text-slate-600 leading-relaxed overflow-y-auto pr-2 [&>h3]:font-bold [&>h3]:text-slate-900 [&>h3]:mb-3 [&>h3]:text-base" dangerouslySetInnerHTML={{ __html: content }} />
+                </motion.div>
+            </div>
+        );
+
+        const StatusAnalysisModal = ({ project, statusData, onClose }) => (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm" onClick={onClose}>
+                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }} onClick={(e) => e.stopPropagation()} className="bg-white border border-slate-200 w-full max-w-lg rounded-xl shadow-2xl overflow-hidden p-6 relative">
+                     <button onClick={onClose} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><Icons.Close /></button>
+                    <div className="flex items-center gap-3 mb-4">
+                        <div className="p-3 bg-slate-50 rounded-lg text-slate-600 border border-slate-200">{React.createElement(Icons[project.icon])}</div>
+                        <div>
+                            <h3 className="text-lg font-bold text-slate-800">Status Analysis</h3>
+                            <p className="text-xs text-slate-500 uppercase tracking-wide">{project.title}</p>
+                        </div>
+                    </div>
+                    <div className={`p-5 rounded-lg border-l-4 shadow-sm mb-4 ${statusData.color === 'emerald' ? 'bg-emerald-50 border-emerald-500' : statusData.color === 'amber' ? 'bg-amber-50 border-amber-500' : 'bg-rose-50 border-rose-500'}`}>
+                         <div className="flex justify-between items-start mb-2"><span className={`text-sm font-bold uppercase ${statusData.color === 'emerald' ? 'text-emerald-700' : statusData.color === 'amber' ? 'text-amber-700' : 'text-rose-700'}`}>Current Status: {statusData.text}</span></div>
+                         <p className="text-sm text-slate-700 leading-relaxed font-medium">{statusData.reason}</p>
+                    </div>
+                </motion.div>
+            </div>
+        );
+
+        const PlaybookCard = ({ module, onClick }) => (
+            <div onClick={onClick} className="bg-white border border-slate-200 rounded-lg p-5 shadow-sm hover:shadow-md transition-all cursor-pointer group hover:border-blue-300">
+                <div className="flex justify-between items-start mb-3">
+                    <div className="p-2 bg-blue-50 rounded text-blue-600 group-hover:bg-blue-100 transition-colors">{React.createElement(Icons[module.icon])}</div>
+                    <span className="text-slate-300 group-hover:text-blue-400 transition-colors"><Icons.ChevronRight /></span>
+                </div>
+                <h4 className="text-sm font-bold text-slate-800 mb-1">{module.title}</h4>
+                <p className="text-xs text-slate-500 line-clamp-3 leading-relaxed">{module.content.replace(/<[^>]*>?/gm, '')}</p>
+            </div>
+        );
+
+        const DetailModal = ({ project, onClose, currentLevers, scenario, simData }) => {
+            const [selectedDrillDown, setSelectedDrillDown] = useState(null);
+            const statusData = calculateProjectStatus(project, simData, scenario, currentLevers);
+
+            const getOutlookColor = (project, levers) => {
+                const isFxSensitive = project.sensitivity.fx > 1.2;
+                const isCapSensitive = project.sensitivity.capacity > 1.2;
+                if (!project.investmentReady) return "rose";
+                if ((isFxSensitive && levers.fx > 30) || (isCapSensitive && levers.utilization < 70)) return "amber";
+                return "emerald";
+            }
+
+            const getOutlookText = (project, levers) => {
+                 if (!project.investmentReady) return "<b>Outlook: BLOCKED.</b> This project cannot proceed without a Bankable Feasibility Study.";
+                 const isFxSensitive = project.sensitivity.fx > 1.2;
+                 const isCapSensitive = project.sensitivity.capacity > 1.2;
+                 if (isFxSensitive && levers.fx > 30) return `<b>Outlook: CAUTION (FX).</b> Current FX volatility (${levers.fx}%) significantly inflates costs.`;
+                 if (isCapSensitive && levers.utilization < 70) return `<b>Outlook: NEGATIVE (Utilization).</b> Efficiency is too low at ${levers.utilization}%.`;
+                 return "<b>Outlook: POSITIVE.</b> Conditions support a healthy financial return.";
+            }
+
+            return (
+                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm" onClick={onClose}>
+                    <motion.div initial={{ opacity: 0, scale: 0.98, y: 10 }} animate={{ opacity: 1, scale: 1, y: 0 }} exit={{ opacity: 0, scale: 0.98, y: 10 }} onClick={(e) => e.stopPropagation()} className="bg-white border border-slate-200 w-full max-w-5xl rounded-xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+                        <div className="p-6 border-b border-slate-200 bg-slate-50 flex justify-between items-start flex-shrink-0">
+                            <div className="flex gap-4 items-center">
+                                <div className="p-3 bg-white rounded-xl text-blue-600 border border-slate-200 shadow-sm">{React.createElement(Icons[project.icon])}</div>
+                                <div>
+                                    <h2 className="text-2xl font-bold text-slate-800 tracking-tight">{project.title}</h2>
+                                    <div className="flex items-center gap-2 mt-1">
+                                        <span className="text-sm text-slate-500">{project.country}</span>
+                                        <span className="text-slate-400">•</span>
+                                        <span className="text-sm text-slate-500">{project.sector}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onClick={onClose} className="p-2 hover:bg-slate-200 rounded-full transition-colors text-slate-400"><Icons.Close /></button>
+                        </div>
+                        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 bg-slate-50/50">
+                            <div className="mb-8">
+                                <h3 className="text-sm font-bold text-blue-700 uppercase tracking-wider mb-4 flex items-center gap-2"><Icons.Book /> Investment Memo & Strategic Playbook</h3>
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                                    {project.playbookModules?.map((module, i) => (
+                                        <PlaybookCard key={i} module={module} onClick={() => setSelectedDrillDown({ title: module.title, content: typeof module.drillDown === 'function' ? module.drillDown(currentLevers) : module.drillDown })} />
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                                <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                                    <div className="text-xs text-slate-500 uppercase font-semibold mb-2">Base Revenue</div>
+                                    <div className="text-2xl font-bold text-slate-800 mb-2">${project.baseRevenue}M</div>
+                                    <p className="text-sm text-slate-600 leading-snug" dangerouslySetInnerHTML={{ __html: project.financialDefs.revenue }}></p>
+                                </div>
+                                <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                                    <div className="text-xs text-slate-500 uppercase font-semibold mb-2">EBITDA Margin</div>
+                                    <div className="text-2xl font-bold text-slate-800 mb-2">{(project.baseEbitdaMargin*100).toFixed(0)}%</div>
+                                    <p className="text-sm text-slate-600 leading-snug" dangerouslySetInnerHTML={{ __html: project.financialDefs.ebitda }}></p>
+                                </div>
+                                <div className="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+                                    <div className="text-xs text-slate-500 uppercase font-semibold mb-2">CAPEX</div>
+                                    <div className="text-2xl font-bold text-slate-700 mb-2">${project.capex}M</div>
+                                    <p className="text-sm text-slate-600 leading-snug" dangerouslySetInnerHTML={{ __html: project.financialDefs.capex }}></p>
+                                </div>
+                            </div>
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">SWOT Analysis</h3>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-slate-200 border border-slate-200 rounded-lg overflow-hidden shadow-sm">
+                                        {['Strengths', 'Weaknesses', 'Opportunities', 'Threats'].map(key => (
+                                            <div key={key} className="bg-white p-4 hover:bg-slate-50 transition-colors cursor-pointer" onClick={() => setSelectedDrillDown({ title: key, content: project.swotDetails[key.toLowerCase()] })}>
+                                                <div className={`flex items-center gap-2 mb-2 ${key === 'Strengths' ? 'text-emerald-600' : key === 'Weaknesses' ? 'text-rose-600' : key === 'Opportunities' ? 'text-blue-600' : 'text-amber-600'}`}>
+                                                    <Icons.Info /> <h4 className="font-bold text-xs uppercase">{key}</h4>
+                                                </div>
+                                                <ul className="text-xs text-slate-600 space-y-2 list-disc list-outside ml-3">
+                                                    {project.swot[key.toLowerCase()].slice(0, 2).map((item, i) => <li key={i}>{item}</li>)}
+                                                </ul>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <h3 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">Project Summary</h3>
+                                    <div className="bg-white p-6 rounded-lg border border-slate-200 shadow-sm hover:border-blue-300 cursor-pointer transition-colors group" onClick={() => setSelectedDrillDown({ title: "Project Overview", content: project.strategicInsights.overview + `<div class='bg-${getOutlookColor(project, currentLevers)}-50 border-l-4 border-${getOutlookColor(project, currentLevers)}-500 p-3 mt-4'><h4 class='font-bold text-${getOutlookColor(project, currentLevers)}-700 text-xs uppercase'>Current Simulation Outlook:</h4><p class='text-sm text-slate-700'>${getOutlookText(project, currentLevers)}</p></div>` })}>
+                                        <div className="text-sm text-slate-600 leading-relaxed font-medium line-clamp-6 [&>h3]:font-bold [&>h3]:text-slate-900 [&>h3]:mb-2" dangerouslySetInnerHTML={{ __html: project.strategicInsights.overview }}></div>
+                                        <div className="mt-4 text-xs text-blue-500 font-bold uppercase flex items-center gap-1 group-hover:underline">Read Full Summary <Icons.ChevronRight /></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <AnimatePresence>{selectedDrillDown && <SimpleTextModal title={selectedDrillDown.title} content={selectedDrillDown.content} onClose={() => setSelectedDrillDown(null)} />}</AnimatePresence>
+                    </motion.div>
+                </div>
+            );
+        };
+
+        const SliderControl = ({ label, value, min, max, onChange, unit, type }) => {
+            const percentage = ((value - min) / (max - min)) * 100;
+            let colorClass = 'bg-blue-600';
+            if (type === 'risk') colorClass = value < 30 ? 'bg-emerald-500' : value < 60 ? 'bg-amber-500' : 'bg-rose-500';
+            else if (type === 'capacity') colorClass = value < 60 ? 'bg-rose-500' : value < 85 ? 'bg-amber-500' : 'bg-emerald-500';
+            return (
+                <div className="flex flex-col gap-2 relative group w-full">
+                    <div className="flex justify-between items-end">
+                        <label className="text-[10px] text-slate-500 uppercase font-bold tracking-wider">{label}</label>
+                        <span className="text-xs font-mono font-bold text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-200">{value}{unit}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <button onClick={() => onChange(Math.max(min, value - 5))} className="p-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-500"><Icons.Minus /></button>
+                        <div className="relative h-6 flex-1 flex items-center"> 
+                            <input type="range" min={min} max={max} value={value} onChange={(e) => onChange(parseInt(e.target.value))} className="absolute h-12 w-full opacity-0 z-30 cursor-pointer" />
+                            <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                                <div className={`h-full transition-all duration-200 ${colorClass}`} style={{ width: `${percentage}%` }}></div>
+                            </div>
+                            <div className="absolute h-5 w-5 bg-white border-2 border-slate-100 rounded-full shadow-md pointer-events-none z-10" style={{ left: `calc(${percentage}% - 10px)` }}></div>
+                        </div>
+                        <button onClick={() => onChange(Math.min(max, value + 5))} className="p-1 rounded bg-white hover:bg-slate-100 border border-slate-200 text-slate-500"><Icons.Plus /></button>
+                    </div>
+                </div>
+            );
+        };
+
+        const Dashboard = () => {
+            const [filterRegion, setFilterRegion] = useState('All');
+            const [scenario, setScenario] = useState('baseline');
+            const [scenarioData, setScenarioData] = useState({
+                baseline: { fx: 20, utilization: 85, pricing: 100 },
+                adverse: { fx: 50, utilization: 60, pricing: 80 },
+                best: { fx: 5, utilization: 95, pricing: 110 }
+            });
+            const [selectedProject, setSelectedProject] = useState(null);
+            const [simulations, setSimulations] = useState({});
+
+            const currentLevers = scenarioData[scenario];
+
+            // --- Reset Logic ---
+            const handleReset = () => {
+                setScenarioData({
+                    baseline: { fx: 20, utilization: 85, pricing: 100 },
+                    adverse: { fx: 50, utilization: 60, pricing: 80 },
+                    best: { fx: 5, utilization: 95, pricing: 110 }
+                });
+                setScenario('baseline');
+                setFilterRegion('All');
+            };
+
+            const filteredProjects = useMemo(() => 
+                projects.filter(p => filterRegion === 'All' || p.country === filterRegion), 
+            [filterRegion]);
+
+            useEffect(() => {
+                const results = {};
+                projects.forEach(p => { results[p.id] = runSimulation(p, currentLevers); });
+                setSimulations(results);
+            }, [currentLevers]);
+
+            return (
+                <div className="min-h-screen pb-20 bg-slate-50 font-sans">
+                    <header className="relative border-b border-slate-200 bg-white shadow-sm">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col gap-6">
+                            <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                                <div className="flex items-center gap-3">
+                                    <div className="h-8 w-8 bg-gradient-to-br from-blue-600 to-emerald-500 rounded-lg flex items-center justify-center text-white font-bold text-sm shadow-lg">WA</div>
+                                    <div>
+                                        <h1 className="text-xl font-bold text-slate-800 tracking-tight">West African Projects Opportunity Playbook</h1>
+                                        <p className="text-xs text-slate-500">Executive Strategic Intelligence</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div className="flex flex-col gap-6">
+                                {/* FILTERS ROW - Side by Side on Desktop */}
+                                <div className="flex flex-col md:flex-row gap-6 w-full">
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider min-w-[50px]">Scenario</span>
+                                        <div className="flex bg-slate-100 p-1 rounded-lg border border-slate-200">
+                                            {['adverse', 'baseline', 'best'].map(s => (
+                                                <button key={s} onClick={() => setScenario(s)} className={`px-3 py-1 text-xs font-medium rounded transition-all capitalize ${scenario === s ? 'bg-white text-blue-600 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'}`}>{s}</button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="flex items-center gap-3">
+                                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider min-w-[50px]">Region</span>
+                                        <div className="flex flex-wrap gap-2">
+                                            {['All', 'Nigeria', 'Togo', 'Côte d’Ivoire'].map(region => (
+                                                <button key={region} onClick={() => setFilterRegion(region)} className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all border ${filterRegion === region ? 'bg-slate-800 text-white border-slate-800 shadow-sm' : 'text-slate-600 border-transparent hover:bg-slate-100'}`}>{region}</button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* SIMULATION ENGINE ROW - Underneath, Horizontal on Desktop */}
+                                <div className="bg-slate-50 rounded-lg border border-slate-200 p-4">
+                                    <div className="flex flex-col md:flex-row gap-6">
+                                        {/* Header Column */}
+                                        <div className="flex justify-between items-center md:flex-col md:items-start md:justify-center md:w-40 md:border-r border-slate-200 md:pr-4">
+                                            <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Simulation Engine</span>
+                                            <button onClick={handleReset} className="text-[10px] font-bold text-slate-500 hover:text-slate-700 flex items-center gap-1 mt-0 md:mt-2"><Icons.Refresh /> Reset</button>
+                                        </div>
+                                        
+                                        {/* Sliders Grid */}
+                                        <div className="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6">
+                                            <SliderControl label="FX Risk" value={currentLevers.fx} min={0} max={100} unit="%" type="risk" onChange={(v) => setScenarioData(prev => ({...prev, [scenario]: {...prev[scenario], fx: v}}))} />
+                                            <SliderControl label="Utilization" value={currentLevers.utilization} min={30} max={100} unit="%" type="capacity" onChange={(v) => setScenarioData(prev => ({...prev, [scenario]: {...prev[scenario], utilization: v}}))} />
+                                            <SliderControl label="Price Index" value={currentLevers.pricing} min={50} max={150} unit="%" type="pricing" onChange={(v) => setScenarioData(prev => ({...prev, [scenario]: {...prev[scenario], pricing: v}}))} />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-8">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <AnimatePresence mode="popLayout">
+                                {filteredProjects.map(project => {
+                                    const sim = simulations[project.id];
+                                    if (!sim) return null;
+                                    const displayEbitda = scenario === 'adverse' ? sim.p10 : scenario === 'best' ? sim.p90 : sim.p50;
+                                    const margin = (displayEbitda / sim.revP50) * 100;
+                                    const delta = margin - (project.baseEbitdaMargin * 100);
+                                    return (
+                                        <motion.div layout initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} key={project.id} className="bg-white border border-slate-200 hover:border-blue-300 rounded-xl p-5 shadow-card transition-all flex flex-col relative">
+                                            {/* Updated Header Layout: Flexbox ensures badge and text never overlap */}
+                                            <div className="flex justify-between items-start mb-6 gap-2">
+                                                <div className="flex items-start gap-3 cursor-pointer flex-1" onClick={() => setSelectedProject({type: 'full', data: project})}>
+                                                    <div className="p-3 bg-slate-50 rounded-xl text-slate-600 border border-slate-100 shrink-0">{React.createElement(Icons[project.icon])}</div>
+                                                    <div className="min-w-0">
+                                                        <p className="text-[10px] text-slate-500 uppercase tracking-wide font-medium mb-1 truncate">{project.country}</p>
+                                                        <h3 className="text-sm font-bold text-slate-800 leading-tight">{project.title}</h3>
+                                                    </div>
+                                                </div>
+                                                <div className="cursor-pointer shrink-0 z-10" onClick={() => setSelectedProject({type: 'status', data: project})}>
+                                                    <Badge statusData={calculateProjectStatus(project, sim, scenario, currentLevers)} />
+                                                </div>
+                                            </div>
+                                            
+                                            <div className="grid grid-cols-2 gap-4 py-4 border-t border-b border-slate-100 bg-slate-50/30 -mx-5 px-5">
+                                                <Metric label="Revenue" value={`$${sim.revP50.toFixed(1)}M`} subValue="(Est)" />
+                                                <Metric label={`EBITDA (${scenario})`} value={`$${displayEbitda.toFixed(1)}M`} change={delta} />
+                                            </div>
+                                            <MonteCarloViz p10={sim.p10} p50={sim.p50} p90={sim.p90} max={Math.max(sim.p90 * 1.3, 40)} activeScenario={scenario} />
+                                            <div className="mt-auto pt-5">
+                                                <button onClick={() => setSelectedProject({type: 'full', data: project})} className="w-full py-2.5 px-4 bg-white hover:bg-slate-50 text-slate-600 text-xs font-semibold rounded-lg border border-slate-200 transition-all flex items-center justify-between shadow-sm">View Strategic Playbook <Icons.ChevronRight /></button>
+                                            </div>
+                                        </motion.div>
+                                    );
+                                })}
+                            </AnimatePresence>
+                        </div>
+                    </main>
+
+                    <footer className="max-w-7xl mx-auto px-4 sm:px-6 py-12 mt-8 text-center">
+                        <div className="border-t border-slate-200 pt-8">
+                            <p className="text-sm font-bold text-slate-600">Copyright © 2025 All rights reserved • Built by Ryan Elcock</p>
+                            <p className="text-xs text-slate-400 mt-2">Disclaimer: This strategic simulation is for educational purposes only.</p>
+                        </div>
+                    </footer>
+
+                    <AnimatePresence>
+                        {selectedProject?.type === 'full' && <DetailModal project={selectedProject.data} simData={simulations[selectedProject.data.id]} scenario={scenario} onClose={() => setSelectedProject(null)} currentLevers={currentLevers} />}
+                        {selectedProject?.type === 'status' && <StatusAnalysisModal project={selectedProject.data} statusData={calculateProjectStatus(selectedProject.data, simulations[selectedProject.data.id], scenario, currentLevers)} onClose={() => setSelectedProject(null)} />}
+                    </AnimatePresence>
+                </div>
+            );
+        };
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<Dashboard />);
+    </script>
+</body>
+</html>
